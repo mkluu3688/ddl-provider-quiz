@@ -1,0 +1,492 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.shell{background:var(--color-background-secondary);border-radius:12px;padding:1.5rem;display:flex;flex-direction:column;align-items:center}
+.frame{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:16px;width:100%;max-width:520px;min-height:560px;display:flex;flex-direction:column;overflow:hidden}
+.hdr{padding:14px 20px 0;display:flex;align-items:center;gap:10px;border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:12px}
+.back{font-size:13px;color:var(--color-text-tertiary);cursor:pointer;border:none;background:none;padding:0}
+.back:hover{color:var(--color-text-secondary)}
+.prog-wrap{flex:1}
+.steps{display:flex;gap:2px;margin-bottom:3px}
+.st{flex:1;height:2px;border-radius:1px;background:var(--color-border-tertiary)}
+.st.done{background:#185FA5}.st.act{background:#85B7EB}
+.prog-lbl{font-size:10px;color:var(--color-text-tertiary);text-align:right;letter-spacing:.04em}
+.track-badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:10px;background:#E6F1FB;color:#185FA5;letter-spacing:.04em}
+.body{flex:1;padding:20px;display:flex;flex-direction:column;overflow:auto}
+.ey{font-size:10px;font-weight:500;color:#185FA5;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.q{font-size:17px;font-weight:500;color:var(--color-text-primary);line-height:1.3;margin-bottom:6px}
+.sub{font-size:12px;color:var(--color-text-secondary);line-height:1.55;margin-bottom:14px}
+.note{font-size:11px;color:#185FA5;background:#E6F1FB;border-radius:6px;padding:8px 10px;margin-bottom:14px;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:7px;flex:1}
+.opt{border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:11px 14px;cursor:pointer;transition:all .15s;display:flex;align-items:flex-start;gap:10px;background:var(--color-background-primary)}
+.opt:hover{border-color:#185FA5;background:#E6F1FB}
+.opt.sel{border-color:#185FA5;border-width:1.5px;background:#E6F1FB}
+.opt.dim{opacity:.35;cursor:default;pointer-events:none}
+.opt-ico{width:30px;height:30px;border-radius:6px;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;margin-top:1px}
+.opt.sel .opt-ico{background:#B5D4F4}
+.opt-txt{flex:1}
+.opt-main{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.opt-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px;line-height:1.4}
+.chk{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--color-border-secondary);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:transparent;margin-top:2px}
+.opt.sel .chk{background:#185FA5;border-color:#185FA5;color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:1}
+.inp{width:100%;padding:9px 11px;border:0.5px solid var(--color-border-secondary);border-radius:6px;font-size:13px;color:var(--color-text-primary);background:var(--color-background-primary);margin-bottom:8px}
+.inp:focus{outline:none;border-color:#185FA5}
+.inp-lbl{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cap-msg{font-size:11px;color:#854F0B;background:#FAEEDA;border-radius:5px;padding:6px 10px;margin-bottom:8px;display:none}
+.multi-hint{font-size:10px;color:var(--color-text-tertiary);margin-bottom:8px;letter-spacing:.02em}
+.foot{padding:12px 20px 16px}
+.btn{width:100%;padding:12px;background:#185FA5;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.btn:hover{opacity:.9}.btn:disabled{opacity:.3;cursor:default}
+.btn-sec{width:100%;padding:12px;background:transparent;color:#185FA5;border:0.5px solid #185FA5;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;margin-top:8px}
+.conf-hdr{background:#E6F1FB;padding:18px 20px 14px}
+.conf-ey{font-size:10px;font-weight:500;color:#185FA5;letter-spacing:.08em;margin-bottom:6px}
+.conf-name{font-size:18px;font-weight:500;color:#0C447C;margin-bottom:2px}
+.conf-sub{font-size:12px;color:#185FA5}
+.conf-body{padding:14px 20px;flex:1;display:flex;flex-direction:column;gap:8px}
+.next-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:8px}
+.ni-ico{font-size:14px;flex-shrink:0;margin-top:1px}
+.ni-title{font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.ni-body{font-size:11px;color:var(--color-text-secondary);line-height:1.45}
+.track-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tr-badge{font-size:10px;padding:2px 8px;border-radius:10px;background:#E6F1FB;color:#0C447C;font-weight:500}
+.intl-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;text-align:center}
+.intl-ico{width:48px;height:48px;border-radius:10px;background:#E6F1FB;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px}
+.intl-title{font-size:17px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px;line-height:1.3}
+.intl-body{font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+</style>
+
+<h2 class="sr-only">Designer Drugs Labs provider intake experience - interactive prototype</h2>
+
+<div class="shell">
+<div class="frame" id="frame">
+  <div id="hdr" class="hdr" style="display:none">
+    <button class="back" onclick="goBack()">Back</button>
+    <div class="prog-wrap">
+      <div class="steps" id="steps"></div>
+      <div class="prog-lbl" id="prog-lbl">Step 1</div>
+    </div>
+    <div class="track-badge" id="track-badge" style="display:none"></div>
+  </div>
+  <div id="area" style="flex:1;display:flex;flex-direction:column;overflow:hidden"></div>
+</div>
+</div>
+
+<script>
+const BLUE = "#185FA5";
+let step = 0;
+let ans = {};
+let track = null;
+
+const SPECIALTIES = [
+  {ico:"◈",t:"Hormone replacement / BHRT",s:"Pellets, creams, injectables, troches"},
+  {ico:"◇",t:"Weight management / GLP-1",s:"Semaglutide, tirzepatide, compounded options"},
+  {ico:"△",t:"Dermatology / aesthetics",s:"Rx topicals, anti-aging, scarring, hyperpigmentation"},
+  {ico:"○",t:"Pain management",s:"Ketamine, naltrexone, topical analgesics"},
+  {ico:"✦",t:"Women's health",s:"Cycle, perimenopause, fertility support"},
+  {ico:"⬡",t:"Men's health",s:"TRT, sexual health, performance"},
+  {ico:"◐",t:"Mental health / psychiatry",s:"Mood, anxiety, ADHD compounds"},
+  {ico:"◑",t:"Integrative / functional medicine",s:"Nutraceuticals, peptides, longevity protocols"},
+];
+
+const INTENT_COPY = {
+  new_account: {
+    intl_title: "You're a strong fit for a DDL provider account.",
+    intl_body: "Based on what you've shared, our provider relations team will prepare a full formulary overview and pricing structure before your call. Expect a response within one business day."
+  },
+  telehealth: {
+    intl_title: "We work with telehealth practices across all 50 states.",
+    intl_body: "Our team will confirm multi-state shipping compliance and discuss platform integration options before your call. Expect to hear from us within one business day."
+  },
+  ketamine: {
+    intl_title: "Our ketamine formulary is one of the most complete available.",
+    intl_body: "We'll match you with a clinical specialist who can walk through protocol options, compliance requirements, and delivery formats. Expect to hear within one business day."
+  },
+  product: {
+    intl_title: "Your formulary inquiry is in good hands.",
+    intl_body: "Our pharmacy team will review the specific compounds you're asking about and prepare accurate information before reaching out. Expect a response within one business day."
+  },
+  billing: {
+    intl_title: "We'll get your billing question to the right person.",
+    intl_body: "Our billing team handles provider inquiries typically within the same business day. If it's time-sensitive, call us directly at (423) 954-2585."
+  },
+  existing: {
+    intl_title: "Your account team will pick this up.",
+    intl_body: "Because you're an existing account, your question will be routed directly to your account representative rather than the general inbox. Expect a faster turnaround."
+  }
+};
+
+const STEPS = [
+  {type:"welcome"},
+  {type:"intent"},
+  {type:"intl_intent"},
+  {type:"practice_info"},
+  {type:"specialties"},
+  {type:"volume"},
+  {type:"contact"},
+  {type:"confirm"}
+];
+
+function render() {
+  const s = STEPS[step];
+  const hdr = document.getElementById("hdr");
+  const tb = document.getElementById("track-badge");
+  hdr.style.display = (s.type==="welcome"||s.type==="confirm") ? "none" : "flex";
+
+  const totalQ = STEPS.length - 3;
+  const qNum = Math.max(0, step - 1);
+  const stepsEl = document.getElementById("steps");
+  stepsEl.innerHTML = "";
+  for(let i=0;i<totalQ;i++){
+    const d = document.createElement("div");
+    d.className = "st"+(i<qNum?" done":i===qNum?" act":"");
+    stepsEl.appendChild(d);
+  }
+  document.getElementById("prog-lbl").textContent = `Step ${qNum+1} of ${totalQ}`;
+
+  if(track && s.type !== "welcome" && s.type !== "confirm" && s.type !== "intl_intent"){
+    tb.style.display = "block";
+    const labels = {new_account:"Track A",telehealth:"Track B",ketamine:"Track B",product:"Track B",billing:"Track C",existing:"Track C"};
+    tb.textContent = labels[track]||"";
+  } else {
+    tb.style.display = "none";
+  }
+
+  const area = document.getElementById("area");
+  area.innerHTML = "";
+  if(s.type==="welcome") doWelcome(area);
+  else if(s.type==="intent") doIntent(area);
+  else if(s.type==="intl_intent") doIntl(area);
+  else if(s.type==="practice_info") doPracticeInfo(area);
+  else if(s.type==="specialties") doSpecialties(area);
+  else if(s.type==="volume") doVolume(area);
+  else if(s.type==="contact") doContact(area);
+  else if(s.type==="confirm") doConfirm(area);
+}
+
+function doWelcome(a) {
+  a.innerHTML = `
+  <div class="body" style="justify-content:center">
+    <div style="font-size:10px;font-weight:500;color:#185FA5;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px">Designer Drugs Labs - Provider Portal</div>
+    <div style="font-size:22px;font-weight:500;color:var(--color-text-primary);line-height:1.25;margin-bottom:12px">Built for clinicians who expect more from their compounding pharmacy.</div>
+    <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.65;margin-bottom:20px">Tell us about your practice in under 2 minutes. We'll route your inquiry to the right specialist and come prepared.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px">
+      ${[
+        ["50-state licensed","All compounded Rx shipped directly"],
+        ["PCCA member","High-quality raw materials, verified"],
+        ["Telehealth-ready","Multi-state provider support"],
+        ["1-day response SLA","Priority for new account inquiries"]
+      ].map(([t,s])=>`
+        <div style="border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px 12px">
+          <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px">${t}</div>
+          <div style="font-size:11px;color:var(--color-text-secondary)">${s}</div>
+        </div>`).join("")}
+    </div>
+  </div>
+  <div class="foot">
+    <button class="btn" onclick="next()">Start your inquiry</button>
+    <div style="text-align:center;margin-top:8px;font-size:11px;color:var(--color-text-tertiary)">Prefer to call? (423) 954-2585 - Mon-Fri 9am-6pm CT</div>
+  </div>`;
+}
+
+function doIntent(a) {
+  const opts = [
+    {id:"new_account",ico:"◈",t:"Open a new provider account",s:"First time working with DDL - want to establish a prescribing relationship"},
+    {id:"telehealth",ico:"◇",t:"Telehealth practice inquiry",s:"Multi-state prescribing - need to discuss shipping, compliance, and formulary"},
+    {id:"ketamine",ico:"△",t:"Ketamine protocol inquiry",s:"Clinical use case - infusion, troches, or nasal - compliance questions"},
+    {id:"product",ico:"○",t:"Formulary / product question",s:"Specific compound, dosage, or formulation inquiry"},
+    {id:"billing",ico:"◐",t:"Billing or account admin",s:"Existing relationship - payment, invoice, or account question"},
+    {id:"existing",ico:"◑",t:"Existing account - general question",s:"Already working with DDL - question about my account or patients"},
+  ];
+  const sel = ans[1];
+  a.innerHTML = `
+  <div class="body">
+    <div class="ey">Step 1</div>
+    <div class="q">What brings you here today?</div>
+    <div class="sub">This routes your inquiry to the right specialist and determines what we prepare before reaching out.</div>
+    <div class="opts">
+      ${opts.map(o=>`
+        <div class="opt${sel===o.id?" sel":""}" onclick="selIntent('${o.id}')">
+          <div class="opt-ico">${o.ico}</div>
+          <div class="opt-txt">
+            <div class="opt-main">${o.t}</div>
+            <div class="opt-sub">${o.s}</div>
+          </div>
+          <div class="chk">${sel===o.id?"✓":""}</div>
+        </div>`).join("")}
+    </div>
+  </div>
+  <div class="foot">
+    <button class="btn" id="intent-btn" onclick="next()" ${sel?"":"disabled"}>Continue</button>
+  </div>`;
+}
+
+function selIntent(id) {
+  ans[1] = id;
+  track = id;
+  doIntent(document.getElementById("area"));
+}
+
+function doIntl(a) {
+  const intentId = ans[1]||"new_account";
+  const copy = INTENT_COPY[intentId]||INTENT_COPY.new_account;
+  const skipsPractice = (intentId==="billing"||intentId==="existing");
+  a.innerHTML = `
+  <div class="intl-wrap">
+    <div class="intl-ico">◈</div>
+    <div class="intl-title">${copy.intl_title}</div>
+    <div class="intl-body">${copy.intl_body}</div>
+    ${skipsPractice?`<div style="margin-top:14px;font-size:11px;color:#185FA5;background:#E6F1FB;border-radius:6px;padding:8px 12px;line-height:1.5">Since you're an existing account or have a billing question, we'll skip the practice setup questions and go straight to contact information.</div>`:""}
+  </div>
+  <div class="foot"><button class="btn" onclick="advanceFromIntl(${skipsPractice})">Continue</button></div>`;
+}
+
+function advanceFromIntl(skipPractice) {
+  if(skipPractice){
+    step = STEPS.findIndex(s=>s.type==="contact");
+    render();
+  } else {
+    next();
+  }
+}
+
+function doPracticeInfo(a) {
+  const pType = ans["ptype"];
+  const types = ["Solo practice","Group practice","Health system / hospital","Telehealth-only","Integrative / wellness center","Academic / research"];
+  a.innerHTML = `
+  <div class="body">
+    <div class="ey">Step 2</div>
+    <div class="q">Tell us about your practice.</div>
+    <div class="sub">This helps us assign the right account representative and confirm licensing requirements.</div>
+    <div style="margin-bottom:10px">
+      <div class="inp-lbl">Practice name</div>
+      <input class="inp" id="pname" placeholder="Practice or clinic name" value="${ans.pname||""}">
+    </div>
+    <div class="row2" style="margin-bottom:10px">
+      <div>
+        <div class="inp-lbl">Your name</div>
+        <input class="inp" id="docname" placeholder="Dr. / NP / PA name" value="${ans.docname||""}">
+      </div>
+      <div>
+        <div class="inp-lbl">Credential / title</div>
+        <input class="inp" id="cred" placeholder="MD, DO, NP, PA, PharmD..." value="${ans.cred||""}">
+      </div>
+    </div>
+    <div class="row2" style="margin-bottom:10px">
+      <div>
+        <div class="inp-lbl">State(s) you prescribe in</div>
+        <input class="inp" id="states" placeholder="TN, GA, FL..." value="${ans.states||""}">
+      </div>
+      <div>
+        <div class="inp-lbl">NPI number (optional)</div>
+        <input class="inp" id="npi" placeholder="10-digit NPI" value="${ans.npi||""}">
+      </div>
+    </div>
+    <div style="margin-bottom:10px">
+      <div class="inp-lbl">Practice type</div>
+      <div class="grid2">
+        ${types.map((t,i)=>`
+          <div class="opt${pType===i?" sel":""}" onclick="selPType(${i})" style="padding:8px 10px">
+            <div class="opt-txt"><div class="opt-main" style="font-size:12px">${t}</div></div>
+            <div class="chk" style="width:14px;height:14px;font-size:8px">${pType===i?"✓":""}</div>
+          </div>`).join("")}
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="btn" id="pi-btn" onclick="savePractice()">Continue</button>
+  </div>`;
+}
+
+function selPType(i) {
+  ans.ptype = i;
+  doPracticeInfo(document.getElementById("area"));
+}
+
+function savePractice() {
+  ans.pname = document.getElementById("pname")?.value||"";
+  ans.docname = document.getElementById("docname")?.value||"";
+  ans.cred = document.getElementById("cred")?.value||"";
+  ans.states = document.getElementById("states")?.value||"";
+  ans.npi = document.getElementById("npi")?.value||"";
+  next();
+}
+
+function doSpecialties(a) {
+  if(!ans.specs) ans.specs=[];
+  const sel = ans.specs;
+  const atCap = sel.length>=4;
+  a.innerHTML = `
+  <div class="body">
+    <div class="ey">Step 3</div>
+    <div class="q">Which therapeutic areas do you prescribe in?</div>
+    <div class="sub">Select all that apply - up to 4. This determines formulary recommendations and specialist assignment.</div>
+    <div class="multi-hint">Select up to 4</div>
+    <div class="cap-msg" id="spec-cap" style="${atCap?"display:block":"display:none"}">Up to 4 selections. Deselect one to add another.</div>
+    <div class="opts" id="spec-opts">
+      ${SPECIALTIES.map((o,i)=>`
+        <div class="opt${sel.includes(i)?" sel":""}${atCap&&!sel.includes(i)?" dim":""}" onclick="selSpec(${i})">
+          <div class="opt-ico">${o.ico}</div>
+          <div class="opt-txt">
+            <div class="opt-main">${o.t}</div>
+            <div class="opt-sub">${o.s}</div>
+          </div>
+          <div class="chk">${sel.includes(i)?"✓":""}</div>
+        </div>`).join("")}
+    </div>
+  </div>
+  <div class="foot">
+    <button class="btn" id="spec-btn" onclick="next()" ${sel.length>0?"":"disabled"}>Continue</button>
+  </div>`;
+}
+
+function selSpec(i) {
+  if(!ans.specs) ans.specs=[];
+  const idx=ans.specs.indexOf(i);
+  if(idx>-1) ans.specs.splice(idx,1);
+  else if(ans.specs.length<4) ans.specs.push(i);
+  doSpecialties(document.getElementById("area"));
+}
+
+function doVolume(a) {
+  const vol = ans.vol;
+  const timeline = ans.timeline;
+  const vols = [
+    {v:"trial",t:"Just getting started",s:"1-10 Rx/month initially"},
+    {v:"growing",t:"Established practice",s:"10-50 Rx/month"},
+    {v:"high",t:"High volume prescriber",s:"50+ Rx/month"},
+    {v:"evaluating",t:"Evaluating options",s:"Comparing pharmacies before committing"},
+  ];
+  const timelines = ["Within 1 week","Within 1 month","1-3 months out","No set timeline - exploring"];
+  a.innerHTML = `
+  <div class="body">
+    <div class="ey">Step 4</div>
+    <div class="q">Volume and timeline.</div>
+    <div class="sub">Helps us prioritize onboarding and assign the right account level.</div>
+    <div style="margin-bottom:14px">
+      <div class="inp-lbl" style="margin-bottom:6px">Estimated monthly compounded Rx volume</div>
+      <div class="opts">
+        ${vols.map(o=>`
+          <div class="opt${vol===o.v?" sel":""}" onclick="ans.vol='${o.v}';doVolume(document.getElementById('area'))">
+            <div class="opt-txt">
+              <div class="opt-main">${o.t}</div>
+              <div class="opt-sub">${o.s}</div>
+            </div>
+            <div class="chk">${vol===o.v?"✓":""}</div>
+          </div>`).join("")}
+      </div>
+    </div>
+    <div>
+      <div class="inp-lbl" style="margin-bottom:6px">When are you looking to start?</div>
+      <div class="grid2">
+        ${timelines.map((t,i)=>`
+          <div class="opt${timeline===i?" sel":""}" onclick="ans.timeline=${i};doVolume(document.getElementById('area'))" style="padding:8px 10px">
+            <div class="opt-txt"><div class="opt-main" style="font-size:12px">${t}</div></div>
+            <div class="chk" style="width:14px;height:14px;font-size:8px">${timeline===i?"✓":""}</div>
+          </div>`).join("")}
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="btn" onclick="next()" ${(vol&&timeline!==undefined)?"":"disabled"}>Continue</button>
+  </div>`;
+}
+
+function doContact(a) {
+  const intentId = ans[1]||"new_account";
+  const isFast = (intentId==="billing"||intentId==="existing");
+  a.innerHTML = `
+  <div class="body">
+    <div class="ey">${isFast?"Step 2":"Step 5"}</div>
+    <div class="q">How should we reach you?</div>
+    <div class="sub">We contact providers directly - not through a general queue. Your information goes to a named account specialist.</div>
+    ${isFast?`<div class="note">For billing and existing account questions, we aim to respond the same business day. For urgent matters call (423) 954-2585.</div>`:""}
+    <div style="margin-bottom:8px">
+      <div class="inp-lbl">Direct email</div>
+      <input class="inp" id="email" placeholder="your@practice.com" type="email">
+    </div>
+    <div class="row2" style="margin-bottom:8px">
+      <div>
+        <div class="inp-lbl">Direct phone</div>
+        <input class="inp" id="phone" placeholder="(xxx) xxx-xxxx" type="tel">
+      </div>
+      <div>
+        <div class="inp-lbl">Best time to call</div>
+        <input class="inp" id="calltime" placeholder="e.g. mornings">
+      </div>
+    </div>
+    <div style="margin-bottom:8px">
+      <div class="inp-lbl">Preferred contact method</div>
+      <div class="grid2">
+        ${["Email first","Phone first","Either works","Schedule a meeting"].map((t,i)=>`
+          <div class="opt${ans.contactpref===i?" sel":""}" onclick="ans.contactpref=${i};doContact(document.getElementById('area'))" style="padding:8px 10px">
+            <div class="opt-txt"><div class="opt-main" style="font-size:12px">${t}</div></div>
+            <div class="chk" style="width:14px;height:14px;font-size:8px">${ans.contactpref===i?"✓":""}</div>
+          </div>`).join("")}
+      </div>
+    </div>
+    <div style="margin-bottom:4px">
+      <div class="inp-lbl">Anything specific we should prepare for? (optional)</div>
+      <textarea class="inp" id="notes" placeholder="Specific compounds, patient population details, questions..." style="height:60px;resize:none"></textarea>
+    </div>
+    <div style="font-size:10px;color:var(--color-text-tertiary);line-height:1.5">Provider information is kept strictly confidential and used only to prepare for your inquiry.</div>
+  </div>
+  <div class="foot">
+    <button class="btn" onclick="next()">Submit inquiry</button>
+  </div>`;
+}
+
+function doConfirm(a) {
+  const intentId = ans[1]||"new_account";
+  const intentLabels = {
+    new_account:"New provider account",
+    telehealth:"Telehealth practice inquiry",
+    ketamine:"Ketamine protocol inquiry",
+    product:"Formulary / product question",
+    billing:"Billing inquiry",
+    existing:"Existing account question"
+  };
+  const specNames = (ans.specs||[]).map(i=>SPECIALTIES[i].t);
+  const trackLabel = (intentId==="billing"||intentId==="existing") ? "Track C - Direct routing" :
+    (intentId==="new_account") ? "Track A - Full qualification" : "Track B - Clinical specialist";
+  a.innerHTML = `
+  <div class="conf-hdr">
+    <div class="conf-ey">INQUIRY RECEIVED</div>
+    <div class="conf-name">Your account specialist will be in touch.</div>
+    <div class="conf-sub">Inquiry type: ${intentLabels[intentId]||"General"}</div>
+    <div class="track-row"><span class="tr-badge">${trackLabel}</span></div>
+  </div>
+  <div class="conf-body">
+    <div class="next-item">
+      <div class="ni-ico">◈</div>
+      <div>
+        <div class="ni-title">A specialist reviews this before calling</div>
+        <div class="ni-body">Not a general inbox. Your inquiry goes to a named account representative who reviews your practice information before reaching out.</div>
+      </div>
+    </div>
+    <div class="next-item">
+      <div class="ni-ico">◇</div>
+      <div>
+        <div class="ni-title">We'll prepare before the conversation</div>
+        <div class="ni-body">Your therapeutic areas${specNames.length>0?` (${specNames.slice(0,2).join(", ")}${specNames.length>2?", +more":""})`:""} are flagged so we come with relevant formulary info, pricing, and compliance details.</div>
+      </div>
+    </div>
+    <div class="next-item">
+      <div class="ni-ico">○</div>
+      <div>
+        <div class="ni-title">Response within one business day</div>
+        <div class="ni-body">Priority for new account and clinical inquiries. For billing questions, we aim for same-day. Urgent: call (423) 954-2585 directly.</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:4px">
+      <button onclick="sendPrompt('Build the full DDL provider intake UX spec document with all screen flows, requirements, edge cases, and dependencies')" style="font-size:12px;color:#185FA5;background:#E6F1FB;border:0.5px solid #85B7EB;border-radius:6px;padding:8px 16px;cursor:pointer">Build full provider spec ↗</button>
+    </div>
+  </div>`;
+}
+
+function next() { if(step<STEPS.length-1){step++;render();} }
+function goBack() { if(step>0){step--;render();} }
+
+render();
+</script>
