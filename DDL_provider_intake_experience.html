@@ -1,6 +1,9 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+:root{--color-background-primary:#fff;--color-background-secondary:#F6F8FA;--color-border-secondary:#C9D3DD;--color-border-tertiary:#E2E8EE;--color-text-primary:#16212B;--color-text-secondary:#52616F;--color-text-tertiary:#7D8B99}
+body{font-family:Arial,sans-serif;background:var(--color-background-secondary);color:var(--color-text-primary);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .shell{background:var(--color-background-secondary);border-radius:12px;padding:1.5rem;display:flex;flex-direction:column;align-items:center}
 .frame{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:16px;width:100%;max-width:520px;min-height:560px;display:flex;flex-direction:column;overflow:hidden}
 .hdr{padding:14px 20px 0;display:flex;align-items:center;gap:10px;border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:12px}
@@ -480,7 +483,7 @@ function doConfirm(a) {
       </div>
     </div>
     <div style="text-align:center;margin-top:4px">
-      <button onclick="sendPrompt('Build the full DDL provider intake UX spec document with all screen flows, requirements, edge cases, and dependencies')" style="font-size:12px;color:#185FA5;background:#E6F1FB;border:0.5px solid #85B7EB;border-radius:6px;padding:8px 16px;cursor:pointer">Build full provider spec ↗</button>
+      <button onclick="step=0;ans={};track=null;render()" style="font-size:12px;color:#185FA5;background:#E6F1FB;border:0.5px solid #85B7EB;border-radius:6px;padding:8px 16px;cursor:pointer">Start another inquiry</button>
     </div>
   </div>`;
 }
