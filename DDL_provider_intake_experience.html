@@ -256,7 +256,7 @@ function advanceFromIntl(skipPractice) {
 
 function doPracticeInfo(a) {
   const pType = ans["ptype"];
-  const types = ["Solo practice","Group practice","Health system / hospital","Telehealth-only","Integrative / wellness center","Academic / research"];
+  const types = ["Solo practice","Group practice","Health system or hospital","Telehealth-only","Integrative or wellness center","Academic or research"];
   a.innerHTML = `
   <div class="body">
     <div class="ey">Step 2</div>
@@ -324,7 +324,7 @@ function doSpecialties(a) {
   <div class="body">
     <div class="ey">Step 3</div>
     <div class="q">Which therapeutic areas do you prescribe in?</div>
-    <div class="sub">Select all that apply - up to 4. This determines formulary recommendations and specialist assignment.</div>
+    <div class="sub">Select all that apply -- up to 4. This determines formulary recommendations and specialist assignment.</div>
     <div class="multi-hint">Select up to 4</div>
     <div class="cap-msg" id="spec-cap" style="${atCap?"display:block":"display:none"}">Up to 4 selections. Deselect one to add another.</div>
     <div class="opts" id="spec-opts">
@@ -340,7 +340,7 @@ function doSpecialties(a) {
     </div>
   </div>
   <div class="foot">
-    <button class="btn" id="spec-btn" onclick="next()" ${sel.length>0?"":"disabled"}>Continue</button>
+    <button class="btn" id="spec-btn" onclick="advanceFromSpecialties()" ${sel.length>0?"":"disabled"}>Continue</button>
   </div>`;
 }
 
@@ -352,6 +352,15 @@ function selSpec(i) {
   doSpecialties(document.getElementById("area"));
 }
 
+function advanceFromSpecialties() {
+  if(["telehealth","ketamine","product"].includes(track)){
+    step = STEPS.findIndex(s=>s.type==="contact");
+    render();
+  } else {
+    next();
+  }
+}
+
 function doVolume(a) {
   const vol = ans.vol;
   const timeline = ans.timeline;
@@ -361,7 +370,7 @@ function doVolume(a) {
     {v:"high",t:"High volume prescriber",s:"50+ Rx/month"},
     {v:"evaluating",t:"Evaluating options",s:"Comparing pharmacies before committing"},
   ];
-  const timelines = ["Within 1 week","Within 1 month","1-3 months out","No set timeline - exploring"];
+  const timelines = ["Within 1 week","Within 1 month","1-3 months out","No set timeline -- exploring"];
   a.innerHTML = `
   <div class="body">
     <div class="ey">Step 4</div>
@@ -403,7 +412,7 @@ function doContact(a) {
   <div class="body">
     <div class="ey">${isFast?"Step 2":"Step 5"}</div>
     <div class="q">How should we reach you?</div>
-    <div class="sub">We contact providers directly - not through a general queue. Your information goes to a named account specialist.</div>
+    <div class="sub">We contact providers directly -- not through a general queue. Your information goes to a named account specialist.</div>
     ${isFast?`<div class="note">For billing and existing account questions, we aim to respond the same business day. For urgent matters call (423) 954-2585.</div>`:""}
     <div style="margin-bottom:8px">
       <div class="inp-lbl">Direct email</div>
@@ -451,8 +460,8 @@ function doConfirm(a) {
     existing:"Existing account question"
   };
   const specNames = (ans.specs||[]).map(i=>SPECIALTIES[i].t);
-  const trackLabel = (intentId==="billing"||intentId==="existing") ? "Track C - Direct routing" :
-    (intentId==="new_account") ? "Track A - Full qualification" : "Track B - Clinical specialist";
+  const trackLabel = (intentId==="billing"||intentId==="existing") ? "Track C -- Direct routing" :
+    (intentId==="new_account") ? "Track A -- Full qualification" : "Track B -- Clinical specialist";
   a.innerHTML = `
   <div class="conf-hdr">
     <div class="conf-ey">INQUIRY RECEIVED</div>
